@@ -1,0 +1,180 @@
+{
+  "Appointment": {
+    "name": "Appointment",
+    "type": "object",
+    "properties": {
+      "client_name": {
+        "type": "string",
+        "description": "Nome do cliente"
+      },
+      "client_phone": {
+        "type": "string",
+        "description": "Telefone do cliente"
+      },
+      "client_email": {
+        "type": "string",
+        "description": "Email do cliente"
+      },
+      "service_id": {
+        "type": "string",
+        "description": "ID do serviço agendado"
+      },
+      "service_name": {
+        "type": "string",
+        "description": "Nome do serviço (desnormalizado)"
+      },
+      "professional_id": {
+        "type": "string",
+        "description": "ID do profissional"
+      },
+      "professional_name": {
+        "type": "string",
+        "description": "Nome do profissional (desnormalizado)"
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "description": "Data do agendamento"
+      },
+      "time": {
+        "type": "string",
+        "description": "Horário do agendamento (HH:mm)"
+      },
+      "duration_minutes": {
+        "type": "number",
+        "description": "Duração em minutos"
+      },
+      "price": {
+        "type": "number",
+        "description": "Preço do serviço"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "pendente",
+          "confirmado",
+          "concluido",
+          "cancelado"
+        ],
+        "default": "pendente",
+        "description": "Status do agendamento"
+      },
+      "notes": {
+        "type": "string",
+        "description": "Observações do cliente"
+      }
+    },
+    "required": [
+      "client_name",
+      "client_phone",
+      "service_id",
+      "professional_id",
+      "date",
+      "time"
+    ]
+  },
+  "Professional": {
+    "name": "Professional",
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Nome do profissional"
+      },
+      "specialty": {
+        "type": "string",
+        "description": "Especialidade principal"
+      },
+      "bio": {
+        "type": "string",
+        "description": "Mini biografia"
+      },
+      "photo_url": {
+        "type": "string",
+        "description": "URL da foto do profissional"
+      },
+      "services": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "IDs dos serviços que oferece"
+      },
+      "working_days": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "description": "Dias da semana que trabalha (0=Dom, 1=Seg...6=Sab)"
+      },
+      "start_hour": {
+        "type": "number",
+        "default": 9,
+        "description": "Hora de início do expediente"
+      },
+      "end_hour": {
+        "type": "number",
+        "default": 18,
+        "description": "Hora de fim do expediente"
+      },
+      "active": {
+        "type": "boolean",
+        "default": true
+      }
+    },
+    "required": [
+      "name",
+      "specialty"
+    ]
+  },
+  "Service": {
+    "name": "Service",
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "description": "Nome do serviço"
+      },
+      "description": {
+        "type": "string",
+        "description": "Descrição detalhada do serviço"
+      },
+      "category": {
+        "type": "string",
+        "enum": [
+          "cabelo",
+          "coloracao",
+          "tratamento",
+          "manicure",
+          "maquiagem",
+          "sobrancelha",
+          "outro"
+        ],
+        "description": "Categoria do serviço"
+      },
+      "price": {
+        "type": "number",
+        "description": "Preço do serviço em reais"
+      },
+      "duration_minutes": {
+        "type": "number",
+        "description": "Duração estimada em minutos"
+      },
+      "image_url": {
+        "type": "string",
+        "description": "URL da imagem do serviço"
+      },
+      "active": {
+        "type": "boolean",
+        "default": true,
+        "description": "Se o serviço está ativo"
+      }
+    },
+    "required": [
+      "name",
+      "price",
+      "duration_minutes",
+      "category"
+    ]
+  }
+}
