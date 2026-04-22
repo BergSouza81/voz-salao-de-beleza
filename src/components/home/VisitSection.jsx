@@ -1,20 +1,22 @@
 import React, { useState } from "react";
-import { MapPin, Phone, Clock } from "lucide-react";
+import { MapPin, Phone, Clock, ShieldCheck } from "lucide-react";
 import { motion } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+// import { Checkbox } from "@/components/ui/checkbox"; // Pendng: criar checkbox.jsx
 import GlassCard from "../ui/GlassCard";
 import CrystalButton from "../ui/CrystalButton";
 import { supabase } from "@/lib/supabaseClient";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/components/ui/use-toast";
+import { z } from "zod";
 
 const MAPS_LINK = "https://maps.google.com/?q=Rua+Tocantins+N+4593+Planalto+Pici+Fortaleza+CE";
 
 export default function VisitSection() {
   const { toast } = useToast();
-  const [form, setForm] = useState({ client_name: "", client_phone: "", service_id: "" });
+  const [form, setForm] = useState({ client_name: "", client_phone: "", service_id: "", consent: false });
   const [submitting, setSubmitting] = useState(false);
 
   const { data: services = [] } = useQuery({
@@ -26,12 +28,26 @@ export default function VisitSection() {
     },
   });
 
+  const appointmentSchema = z.object({
+    client_name: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
+    client_phone: z.string().min(10, "Telefone inválido"),
+    service_id: z.string().nonempty("Selecione um serviço"),
+    consent: z.boolean().refine(v => v === true, "Consentimento LGPD obrigatório")
+  });
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.client_name || !form.client_phone || !form.service_id) {
-      toast({ title: "Preencha todos os campos", variant: "destructive" });
+    try {
+      appointmentSchema.parse(form);
+    } catch (validationError) {
+      toast({ 
+        title: "Dados inválidos", 
+        description: validationError.errors[0].message,
+        variant: "destructive" 
+      });
       return;
     }
+
     setSubmitting(true);
     const service = services.find((s) => s.id === form.service_id);
     try {
@@ -48,7 +64,7 @@ export default function VisitSection() {
       if (error) throw error;
       
       toast({ title: "Pré-agendamento enviado!", description: "Entraremos em contato para confirmar." });
-      setForm({ client_name: "", client_phone: "", service_id: "" });
+      setForm({ client_name: "", client_phone: "", service_id: "", consent: false });
     } catch (err) {
       toast({ title: "Erro ao agendar", variant: "destructive" });
     } finally {
@@ -181,8 +197,25 @@ export default function VisitSection() {
                 </Select>
               </div>
 
+              <div className="flex items-start gap-3 p-4 bg-white/10 rounded-2xl border border-white/20 mt-4">
+                <input 
+                  type="checkbox" 
+                  id="consent"
+                  checked={form.consent}
+                  onChange={(e) => setForm({ ...form, consent: e.target.checked })}
+                  className="mt-1 w-4 h-4 rounded accent-primary border-white/50"
+                />
+                <label 
+                  htmlFor="consent" 
+                  className="text-xs leading-relaxed cursor-pointer flex-1"
+                >
+                  <ShieldCheck className="w-4 h-4 inline mr-1 mb-0.5" />
+                  Autorizo tratamento dos meus dados conforme <a href="/privacidade" className="text-primary hover:underline font-semibold">Política LGPD</a>
+                </label>
+              </div>
+
               <div className="pt-2">
-                <CrystalButton variant="primary" size="lg" type="submit" disabled={submitting} className="w-full">
+                  <CrystalButton variant="primary" size="lg" type="submit" disabled={submitting || !form.consent} className="w-full">
                   {submitting ? "Enviando..." : "Confirmar Pré-Agendamento"}
                 </CrystalButton>
               </div>

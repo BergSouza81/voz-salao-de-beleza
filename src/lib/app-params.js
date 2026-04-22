@@ -1,6 +1,6 @@
 export const appParams = {
-  appId: "temp-app-id",
-  token: "temp-token",
+  appId: import.meta.env.VITE_BASE44_APP_ID || "temp-app-id",
+  token: import.meta.env.VITE_BASE44_TOKEN || "temp-token",
   functionsVersion: "1.0",
-  appBaseUrl: "http://localhost:5173"
+  appBaseUrl: import.meta.env.VITE_APP_BASE_URL || "http://localhost:5173"
 };
